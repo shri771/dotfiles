@@ -62,6 +62,26 @@ let
         "$path"
     fi
   '';
+
+  # Linux-side handler for links emitted by exam systems.  SEB registers
+  # seb:// and sebs:// on Windows, but Wine cannot make those protocols
+  # visible to the Linux browser/XDG stack by itself.
+  safeExamBrowserUrlHandler = pkgs.writeShellScriptBin "safe-exam-browser-url-handler" ''
+    set -euo pipefail
+
+    url="''${1:-}"
+    case "$url" in
+      seb://*|sebs://*) ;;
+      *)
+        printf 'Unsupported Safe Exam Browser URL: %s\n' "$url" >&2
+        exit 2
+        ;;
+    esac
+
+    exec ${pkgs.wineWow64Packages.waylandFull}/bin/wine \
+      "$HOME/.wine/drive_c/Program Files/SafeExamBrowser/Application/SafeExamBrowser.exe" \
+      "$url"
+  '';
 in
 {
   config = {
@@ -196,6 +216,27 @@ in
     # Required for xdg.desktopEntries to actually write files into
     # ~/.local/share/applications/ — without this the option is a silent no-op.
     xdg.enable = true;
+
+    # Let links such as seb://exam.example/... opened from Vivaldi launch the
+    # Wine-installed Safe Exam Browser.  Keep http/https mapped to Vivaldi.
+    home.packages = [ safeExamBrowserUrlHandler ];
+    xdg.desktopEntries.safe-exam-browser = {
+      name = "Safe Exam Browser (Wine URL handler)";
+      comment = "Open Safe Exam Browser exam links";
+      icon = "application-x-executable";
+      exec = "${safeExamBrowserUrlHandler}/bin/safe-exam-browser-url-handler %u";
+      terminal = false;
+      noDisplay = true;
+      mimeType = [
+        "x-scheme-handler/seb"
+        "x-scheme-handler/sebs"
+      ];
+    };
+
+    xdg.mimeApps.defaultApplications = {
+      "x-scheme-handler/seb" = "safe-exam-browser.desktop";
+      "x-scheme-handler/sebs" = "safe-exam-browser.desktop";
+    };
 
     xdg.configFile."autostart/picom.desktop".text = ''
       [Desktop Entry]
