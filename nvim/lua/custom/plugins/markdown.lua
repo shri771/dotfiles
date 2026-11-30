@@ -2,10 +2,14 @@ return {
   -- render-markdown.nvim: Beautifies markdown in-buffer
   {
     "MeanderingProgrammer/render-markdown.nvim",
+    ft = "markdown",
     dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" },
     ---@module 'render-markdown'
     ---@type render.md.UserConfig
-    opts = {},
+    opts = {
+      preset = "obsidian",
+      anti_conceal = { enabled = false },
+    },
   },
 
   -- glow.nvim: Floating preview window using glow CLI

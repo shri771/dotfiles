@@ -96,7 +96,6 @@ return {
       -- LSP servers configuration
       local servers = {
         clangd = {},
-        marksman = {},
 
         pyright = {},
         html = {}, -- Added HTML LSP (replaces htmlhint)
@@ -196,7 +195,9 @@ return {
         run_on_start = true,
       })
 
-      require("mason-lspconfig").setup()
+      require("mason-lspconfig").setup({
+        automatic_enable = { exclude = { "marksman" } },
+      })
 
       -- Configure each server using the new vim.lsp.config API
       for server_name, server_opts in pairs(servers) do

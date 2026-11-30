@@ -262,7 +262,7 @@ return {
   { "ThePrimeagen/vim-be-good", lazy = true, cmd = "VimBeGood" },
 
   {
-    "norcalli/nvim-colorizer.lua",
+    "NvChad/nvim-colorizer.lua",
     lazy = false,
     config = function()
       require("colorizer").setup()
