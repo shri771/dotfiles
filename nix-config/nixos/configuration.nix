@@ -462,6 +462,19 @@ in
     };
   };
 
+  services.postgresql = {
+    enable = true;
+
+    ensureDatabases = [ "shri" ];
+
+    ensureUsers = [
+      {
+        name = "shri";
+        ensureDBOwnership = true;
+      }
+    ];
+  };
+
   # MySQL
   services.mysql = {
     enable = false;
