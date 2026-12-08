@@ -563,9 +563,23 @@ in
   ## For Pi-hole (disbale conflicting ports(docker proxy))
   services.resolved.enable = false;
 
+  # mDNS / DNS-SD (Avahi) — disabled to prevent high CPU on large shared Wi-Fi networks
+  #
+  # Why disabled:
+  #   On dense /20 campus/public Wi-Fi subnets, hundreds of devices constantly multicast
+  #   AirPlay/companion-link/mDNS packets (224.0.0.251:5353 & ff02::fb:5353), causing
+  #   avahi-daemon to spin at ~70-100% CPU even with zero internet activity.
+  #
+  # When to re-enable:
+  #   Set `enable = true;` below when you are on a trusted small LAN (home/office) and need:
+  #     - `.local` mDNS hostname resolution (e.g. `ssh myhost.local`)
+  #     - Automatic network printer / AirPrint discovery for CUPS (`services.printing`)
+  #     - Local service discovery (AirPlay, Chromecast/mDNS, local device discovery)
+  #   Tip: If you only want to block mDNS on Wi-Fi while keeping it elsewhere, enable it
+  #   and add `denyInterfaces = [ "wlp0s20f3" ];`.
   services.avahi = {
-    enable = true;
-    nssmdns4 = true; # IPv4 mDNS
+    enable = false;
+    nssmdns4 = true; # IPv4 mDNS (.local resolution via NSS)
     openFirewall = true;
   };
 
