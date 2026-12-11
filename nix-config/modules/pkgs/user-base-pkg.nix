@@ -290,7 +290,10 @@ in
     poppler-utils
     dragon-drop
     rclone
+
+    ## AWS
     awscli2
+    eksctl
 
     # --- 11. Unstable Packages ---
     unstable.opencode
