@@ -1,6 +1,8 @@
 return {
   {
     "nvim-treesitter/nvim-treesitter",
+    branch = "master",
+    version = false,
     lazy = false,
     priority = 1000,
     build = ":TSUpdate",
@@ -42,6 +44,7 @@ return {
 
     config = function(_, opts)
       require("nvim-treesitter.configs").setup(opts)
+      require("custom.ts_query_compat")
     end,
   },
   {
